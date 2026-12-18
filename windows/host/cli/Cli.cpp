@@ -228,6 +228,8 @@ int runDirect(const std::vector<std::string>& args) {
         return fail("Unknown direct subcommand: " + action);
     }
 
+    // HARDENED (fork eduardo-v2.2.0): Direct Network cannot be enabled.
+    if (setEnabled && *setEnabled) return fail("Direct Network is disabled in this build.");
     auto res = localApi(L"POST", L"/api/direct", payloadDoc.dump(), 10000);
     if (res.status == 0) {
         if (!isHostNotRunningError(res.winHttpError)) {

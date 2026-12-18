@@ -154,10 +154,9 @@ CheckResult checkForUpdates(const std::string& resolvedLang, bool manual,
     CheckResult res;
     res.currentVersion = currentVersion();
     // HARDENED (fork eduardo-v2.2.0): no update checks against the vendor server.
-    if (manifestUrlOverride.empty()) {
-        res.error = "Updates are disabled in this build";
-        return res;
-    }
+    (void)resolvedLang; (void)manual; (void)skippedVersion; (void)manifestUrlOverride;
+    res.error = "Updates are disabled in this build";
+    return res;
 
     std::string body, err;
     const std::wstring url = manifestUrlOverride.empty() ? std::wstring(kManifestUrl) : manifestUrlOverride;

@@ -165,7 +165,12 @@ bool serve(bool test, std::atomic_bool& quitting, void* fixtureWindow, const cha
         if (next.enabled && !test) {
             std::string err = "Direct Network is disabled in this build";
             if (applyErr) *applyErr = err;
+            DirectConfig off = next;
+            off.enabled = false;
+            saveDirectConfig(off, nullptr);
+            directBindPending.store(false, std::memory_order_release);
             std::lock_guard lock(mutex);
+            directCfg = off;
             directError = err;
             return false;
         }

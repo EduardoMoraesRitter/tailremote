@@ -86,6 +86,8 @@ std::wstring findFileRecursive(const std::wstring& root, const wchar_t* filename
 
 DriverSpec resolveDriverSpec() {
     auto spec = pinnedSpec();
+    // HARDENED (fork eduardo-v2.2.0): no vendor manifest lookup.
+    if (true) return spec;
     std::string body;
     if (httpGetString(updater::kManifestUrl, body, 3000)) {
         auto doc = JsonDoc::parse(body);
