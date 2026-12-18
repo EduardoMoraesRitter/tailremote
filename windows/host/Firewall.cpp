@@ -17,8 +17,9 @@ using Microsoft::WRL::ComPtr;
 constexpr wchar_t kLegacyRuleName[] = L"TailRemote";
 constexpr wchar_t kUdpRuleName[] = L"TailRemote (UDP)";
 constexpr wchar_t kTcpRuleName[] = L"TailRemote (TCP)";
+// HARDENED (fork eduardo-v2.2.0): never allow inbound on Public networks.
 constexpr long kAllProfiles =
-    NET_FW_PROFILE2_DOMAIN | NET_FW_PROFILE2_PRIVATE | NET_FW_PROFILE2_PUBLIC;
+    NET_FW_PROFILE2_DOMAIN | NET_FW_PROFILE2_PRIVATE;
 
 struct ComScope {
     bool uninit = false;
@@ -153,7 +154,7 @@ bool ruleMatches(INetFwRule* rule, const std::wstring& programPath, long protoco
     if (FAILED(rule->get_Direction(&dir)) || dir != NET_FW_RULE_DIR_IN) return false;
     if (FAILED(rule->get_Action(&action)) || action != NET_FW_ACTION_ALLOW) return false;
     if (FAILED(rule->get_Protocol(&proto)) || proto != protocol) return false;
-    if (FAILED(rule->get_Profiles(&profiles)) || (profiles & kAllProfiles) != kAllProfiles) return false;
+    if (FAILED(rule->get_Profiles(&profiles)) || (profiles & kAllProfiles) != kAllProfiles || (profiles & NET_FW_PROFILE2_PUBLIC)) return false;
     if (FAILED(rule->get_ApplicationName(app.put())) || !pathsEqual(app, programPath)) return false;
     if (FAILED(rule->get_LocalPorts(localPorts.put())) || !isUnrestrictedString(localPorts)) return false;
     if (FAILED(rule->get_RemotePorts(remotePorts.put())) || !isUnrestrictedString(remotePorts)) return false;
@@ -184,7 +185,7 @@ bool addAllowRule(INetFwRules* rules, const wchar_t* name, const std::wstring& p
     if (FAILED(rule->put_Protocol(protocol))) return false;
     if (FAILED(rule->put_Direction(NET_FW_RULE_DIR_IN))) return false;
     if (FAILED(rule->put_Action(NET_FW_ACTION_ALLOW))) return false;
-    if (FAILED(rule->put_Profiles(NET_FW_PROFILE2_ALL))) return false;
+    if (FAILED(rule->put_Profiles(kAllProfiles))) return false;
     if (FAILED(rule->put_Enabled(VARIANT_TRUE))) return false;
     return SUCCEEDED(rules->Add(rule.Get()));
 }

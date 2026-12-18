@@ -120,6 +120,10 @@ struct PreparedDriver {
 PreparedDriver prepareVerifiedDriverPackage(const std::wstring& stagePrefix,
                                             const std::function<void(const std::string&)>& onStage) {
     PreparedDriver out;
+    // HARDENED (fork eduardo-v2.2.0): never download or install the virtual display driver.
+    (void)stagePrefix; (void)onStage;
+    out.error = "Virtual display driver download is disabled in this build";
+    return out;
     if (onStage) onStage("downloading");
     auto spec = resolveDriverSpec();
 

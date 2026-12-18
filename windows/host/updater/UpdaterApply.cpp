@@ -288,6 +288,10 @@ ApplyResult downloadAndApplyUpdate(const UpdateInfo& info,
                                    const std::function<void(ApplyStage)>& onStage,
                                    const std::function<void(double)>& onProgress) {
     ApplyResult res;
+    // HARDENED (fork eduardo-v2.2.0): never download or install updates.
+    (void)info; (void)relaunchPanel; (void)panelPid; (void)onStage; (void)onProgress;
+    res.error = "Updates are disabled in this build";
+    return res;
     if (info.urls.empty() || !detail::isValidSha256Hex(info.sha256)) {
         res.error = "Invalid update metadata";
         return res;

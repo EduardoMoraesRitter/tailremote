@@ -161,6 +161,14 @@ bool serve(bool test, std::atomic_bool& quitting, void* fixtureWindow, const cha
     };
 
     auto applyDirectConfigLocked = [&](const DirectConfig& next, bool persist, std::string* applyErr = nullptr) -> bool {
+        // HARDENED (fork eduardo-v2.2.0): Direct Network (LAN, 0.0.0.0) is off outside tests.
+        if (next.enabled && !test) {
+            std::string err = "Direct Network is disabled in this build";
+            if (applyErr) *applyErr = err;
+            std::lock_guard lock(mutex);
+            directError = err;
+            return false;
+        }
         if (!next.enabled) {
             if (persist && !saveDirectConfig(next, applyErr)) return false;
             if (directServer) directServer->stop();
